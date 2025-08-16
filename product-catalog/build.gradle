@@ -2,25 +2,25 @@ apply plugin: 'java'
 
 dependencies {
     implementation project(':common')
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa:2.0.0.RELEASE'
-    implementation 'org.springframework.boot:spring-boot-starter-cache:2.0.0.RELEASE'
-    implementation 'org.springframework.boot:spring-boot-starter-web:2.0.0.RELEASE'
-    implementation 'org.springframework.boot:spring-boot-starter-validation:2.0.0.RELEASE'
-    implementation 'org.springframework.data:spring-data-elasticsearch:3.0.5.RELEASE'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa:2.6.3'
+    implementation 'org.springframework.boot:spring-boot-starter-cache:2.6.3'
+    implementation 'org.springframework.boot:spring-boot-starter-web:2.6.3'
+    implementation 'org.springframework.boot:spring-boot-starter-validation:2.6.3'
+    implementation 'org.springframework.data:spring-data-elasticsearch:4.4.2'
     
     // Hibernate Search with Elasticsearch
-    implementation 'org.hibernate:hibernate-search-orm:5.9.0.Final'
-    implementation 'org.hibernate:hibernate-search-elasticsearch:5.9.0.Final'
+    implementation 'org.hibernate.search:hibernate-search-mapper-orm:6.1.8.Final'
+    implementation 'org.hibernate.search:hibernate-search-backend-elasticsearch:6.1.8.Final'
     
-    // Elasticsearch
-    implementation 'org.elasticsearch:elasticsearch:7.6.2'
-    implementation 'org.elasticsearch.client:elasticsearch-rest-high-level-client:7.6.2'
-    implementation 'org.elasticsearch.client:elasticsearch-rest-client:7.6.2'
-    implementation 'org.apache.httpcomponents:httpclient:4.5.5'
-    implementation 'org.apache.httpcomponents:httpcore:4.4.9'
+    // Elasticsearch - using latest 7.17.x which is compatible with Java 17
+    implementation 'org.elasticsearch:elasticsearch:7.17.29'
+    implementation 'org.elasticsearch.client:elasticsearch-rest-high-level-client:7.17.29'
+    implementation 'org.elasticsearch.client:elasticsearch-rest-client:7.17.29'
+    implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+    implementation 'org.apache.httpcomponents:httpcore:4.4.16'
     
     // Database driver
-    runtimeOnly 'com.h2database:h2:1.4.197'
+    runtimeOnly 'com.h2database:h2:2.1.210'
     
-    testImplementation 'junit:junit:4.12'
+    testImplementation 'junit:junit:4.13.2'
 }
