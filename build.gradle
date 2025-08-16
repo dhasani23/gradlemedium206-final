@@ -3,8 +3,8 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'org.springframework.boot:spring-boot-gradle-plugin:2.0.0.RELEASE'
-        classpath 'io.spring.gradle:dependency-management-plugin:1.0.5.RELEASE'
+        classpath 'org.springframework.boot:spring-boot-gradle-plugin:2.6.3'
+        classpath 'io.spring.gradle:dependency-management-plugin:1.0.11.RELEASE'
     }
 }
 
@@ -21,14 +21,14 @@ subprojects {
     group = 'com.gradlemedium206'
     version = '0.0.1-SNAPSHOT'
     
-    sourceCompatibility = 1.8
-    targetCompatibility = 1.8
+    sourceCompatibility = 17
+    targetCompatibility = 17
     
     repositories {
         mavenCentral()
     }
     
     dependencies {
-        testImplementation 'junit:junit:4.12'
+        testImplementation 'junit:junit:4.13.2'
     }
 }
