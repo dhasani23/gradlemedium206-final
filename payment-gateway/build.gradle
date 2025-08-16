@@ -1,0 +1,15 @@
+apply plugin: 'java'
+
+dependencies {
+    implementation project(':common')
+    implementation project(':user-management')
+    implementation project(':order-processing')
+    implementation 'org.springframework.boot:spring-boot-starter-web:2.0.0.RELEASE'
+    implementation 'org.springframework.boot:spring-boot-starter-security:2.0.0.RELEASE'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa:2.0.0.RELEASE'
+    implementation 'com.stripe:stripe-java:15.0.0'
+    implementation 'com.paypal.sdk:rest-api-sdk:1.14.0'
+    implementation 'org.springframework.vault:spring-vault-core:2.0.0.RELEASE'
+    
+    testImplementation 'junit:junit:4.12'
+}

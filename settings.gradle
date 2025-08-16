@@ -1,0 +1,16 @@
+/*
+ * Settings file for gradlemedium206 multi-module project
+ */
+
+rootProject.name = 'gradlemedium206'
+
+// Include all modules as per blueprint-system.json
+include 'common'
+include 'user-management'
+include 'product-catalog'
+include 'inventory-management'
+include 'order-processing'
+include 'payment-gateway'
+// Include notification-service module
+include 'notification-service'
+include 'admin-dashboard'

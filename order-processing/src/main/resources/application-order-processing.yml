@@ -1,0 +1,166 @@
+# ===================================================================
+# Order Processing Module Configuration
+# ===================================================================
+
+spring:
+  # Database Configuration
+  datasource:
+    url: jdbc:h2:mem:orderprocdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: false
+        use_sql_comments: false
+        dialect: org.hibernate.dialect.H2Dialect
+    open-in-view: false
+
+  # Kafka Configuration for event-driven processing
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: order-processing-group
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  
+  # Mail Configuration for order notifications
+  mail:
+    host: smtp.example.com
+    port: 587
+    username: orders@gradlemedium206.com
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# State Machine Configuration
+state-machine:
+  order:
+    # Initial state for new orders
+    initial-state: CREATED
+    # State transitions configuration
+    transitions:
+      - source: CREATED
+        target: PAYMENT_PENDING
+        event: SUBMIT
+      - source: PAYMENT_PENDING
+        target: PAID
+        event: PAYMENT_RECEIVED
+      - source: PAYMENT_PENDING
+        target: PAYMENT_FAILED
+        event: PAYMENT_REJECTED
+      - source: PAYMENT_FAILED
+        target: PAYMENT_PENDING
+        event: RETRY_PAYMENT
+      - source: PAID
+        target: PROCESSING
+        event: START_PROCESSING
+      - source: PROCESSING
+        target: READY_FOR_SHIPPING
+        event: PROCESSED
+      - source: READY_FOR_SHIPPING
+        target: SHIPPED
+        event: SHIP
+      - source: SHIPPED
+        target: DELIVERED
+        event: DELIVER
+      - source: DELIVERED
+        target: COMPLETED
+        event: COMPLETE
+      - source: CREATED
+        target: CANCELED
+        event: CANCEL
+      - source: PAYMENT_PENDING
+        target: CANCELED
+        event: CANCEL
+      - source: PAID
+        target: REFUNDED
+        event: REFUND
+      - source: PROCESSING
+        target: REFUNDED
+        event: REFUND
+
+# Order Processing Configuration
+order-processing:
+  # Cart Configuration
+  cart:
+    expiry-minutes: 1440  # Cart expires after 24 hours of inactivity
+    auto-merge: true      # Automatically merge cart items of same product
+    max-items: 50         # Maximum number of items allowed in cart
+  
+  # Order Configuration
+  order:
+    # Support automatic status updates
+    auto-update-status: true
+    # Number of days after which orders are archived
+    archive-after-days: 90
+    # Allow customers to cancel orders
+    allow-customer-cancellation: true
+    # Define time window (in hours) for order cancellation after placement
+    cancellation-window-hours: 2
+    # Inventory check strategy (none, soft, strict)
+    inventory-check: strict
+  
+  # Return Request Configuration
+  returns:
+    # Allow return requests up to X days after delivery
+    max-days-after-delivery: 30
+    # Return reasons that require proof/documentation
+    reasons-requiring-proof:
+      - DAMAGED
+      - NOT_AS_DESCRIBED
+    # Automatically approve returns for these reasons
+    auto-approve-reasons:
+      - WRONG_ITEM_RECEIVED
+      - DEFECTIVE
+  
+  # Notification Configuration
+  notifications:
+    # Enable email notifications for different order events
+    email:
+      enabled: true
+      send-on-status-change: true
+      templates:
+        order-created: templates/email/order-created.html
+        order-shipped: templates/email/order-shipped.html
+        order-delivered: templates/email/order-delivered.html
+        order-canceled: templates/email/order-canceled.html
+        return-received: templates/email/return-received.html
+    # Enable SMS notifications
+    sms:
+      enabled: false
+      provider: twilio
+  
+  # Integration Configuration
+  integration:
+    # Inventory integration
+    inventory:
+      service-url: http://localhost:8081/api/inventory
+      check-stock-on-checkout: true
+      reserve-stock-on-payment: true
+    # Payment integration
+    payment:
+      service-url: http://localhost:8082/api/payments
+      timeout-seconds: 30
+    # Shipping integration
+    shipping:
+      service-url: http://localhost:8083/api/shipping
+      auto-generate-label: true
+
+# Logging Configuration
+logging:
+  level:
+    com.gradlemedium206.orderprocessing: INFO
+    org.springframework.statemachine: WARN
+    org.springframework.kafka: WARN

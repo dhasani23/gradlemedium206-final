@@ -1,0 +1,13 @@
+apply plugin: 'java'
+
+dependencies {
+    implementation project(':common')
+    implementation project(':product-catalog')
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa:2.0.0.RELEASE'
+    implementation 'org.springframework.boot:spring-boot-starter-web:2.0.0.RELEASE'
+    implementation 'org.springframework.boot:spring-boot-starter-validation:2.0.0.RELEASE'
+    implementation 'org.springframework.kafka:spring-kafka:2.1.0.RELEASE'
+    implementation 'io.micrometer:micrometer-registry-prometheus:1.0.0'
+    
+    testImplementation 'junit:junit:4.12'
+}

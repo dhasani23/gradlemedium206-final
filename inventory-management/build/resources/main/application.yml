@@ -1,0 +1,107 @@
+# Application configuration for the Inventory Management module
+# This configuration includes database, Kafka, and metrics settings
+
+spring:
+  application:
+    name: inventory-management
+  
+  # Database configuration
+  datasource:
+    url: jdbc:mysql://localhost:3306/inventory_db
+    username: inventory_user
+    password: inventory_pass
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  
+  # JPA/Hibernate configuration  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL5InnoDBDialect
+        format_sql: true
+    open-in-view: false
+  
+  # Kafka configuration for real-time inventory updates
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+    consumer:
+      group-id: inventory-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.gradlemedium206.inventory.model
+
+# Server configuration
+server:
+  port: 8083
+  servlet:
+    context-path: /inventory-api
+
+# Logging configuration
+logging:
+  level:
+    root: INFO
+    com.gradlemedium206.inventory: DEBUG
+    org.hibernate: INFO
+    org.springframework.kafka: INFO
+
+# Metrics configuration using Micrometer and Prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles:
+        http.server.requests: 0.5, 0.9, 0.95, 0.99
+        
+# Inventory specific configurations
+inventory:
+  # Stock reservation configuration
+  reservation:
+    default-expiry-minutes: 30
+    cleanup-interval-minutes: 15
+  
+  # Reorder configuration
+  reorder:
+    notification-enabled: true
+    default-threshold-percentage: 20
+  
+  # Kafka topics for inventory events
+  topics:
+    stock-updates: inventory-stock-updates
+    stock-reservations: inventory-stock-reservations
+    reorder-events: inventory-reorder-events
+    warehouse-events: inventory-warehouse-events
+  
+  # Integration with other modules
+  integration:
+    product-catalog-api: http://localhost:8082/product-api
+    notification-service-api: http://localhost:8085/notification-api
+
+# Warehouse management configuration
+warehouse:
+  default-transfer-timeout-minutes: 60
+  stock-movement-history-days: 90
+  auto-balancing:
+    enabled: true
+    schedule: "0 0 1 * * ?" # Daily at 1 AM

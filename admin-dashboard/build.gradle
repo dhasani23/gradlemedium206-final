@@ -1,0 +1,17 @@
+apply plugin: 'java'
+
+dependencies {
+    implementation project(':common')
+    implementation project(':user-management')
+    implementation project(':product-catalog')
+    implementation project(':inventory-management')
+    implementation project(':order-processing')
+    implementation project(':payment-gateway')
+    implementation 'org.springframework.boot:spring-boot-starter-web:2.0.0.RELEASE'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf:2.0.0.RELEASE'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator:2.0.0.RELEASE'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa:2.0.0.RELEASE'
+    implementation 'io.micrometer:micrometer-registry-prometheus:1.0.0'
+    
+    testImplementation 'junit:junit:4.12'
+}
